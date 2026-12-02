@@ -1,331 +1,86 @@
 # Sistema de Control de Autobuses
 
-Proyecto de escritorio (Windows Forms) para la gestión de choferes, autobuses, rutas y asignaciones.
+Aplicación web en C# para gestionar choferes, autobuses, rutas y asignaciones. La presentación usa ASP.NET Core Razor Pages y se apoya en las capas de negocio, datos y entidad. El administrador gestiona los recursos y el usuario genérico consulta las rutas y las asignaciones.
 
-Descripción breve
-- Aplicación .NET 8 (Windows Forms) organizada en capas: `CapaPresentacion`, `CapaNegocio`, `CapaDatos`, `CapaEntidad`.
-- Uso de procedimientos almacenados para todas las operaciones CRUD.
-- Patrón de diseño: se recomienda implementar `Repository` en la `CapaDatos`.
-- Autenticación con dos tipos de usuario: `Administrador` y `Generico`.
+## Cuenta de demostración ya registrada
 
-Estructura de proyectos
-- `CapaPresentacion` (WinForms) — interfaz y arranque (contiene `App.config` con la cadena de conexión).
-- `CapaNegocio` — lógica y validaciones.
-- `CapaDatos` — acceso a base de datos; usa `Microsoft.Data.SqlClient` y `System.Configuration.ConfigurationManager`.
-- `CapaEntidad` — clases DTO/Modelos.
+| Campo | Valor |
+|---|---|
+| **Nombre** | **`admin`** |
+| Apellido | Déjalo vacío |
+| Contraseña | `admin123` |
+| Rol | Administrador |
 
-Dependencias (recomendadas)
-- En `CapaDatos`: instalar via NuGet:
-  - `Microsoft.Data.SqlClient`
-  - `System.Configuration.ConfigurationManager`
+El script de instalación crea esta cuenta para la demostración académica. La cuenta corresponde al formulario de la aplicación. En SQL Server usa tus propias credenciales o la autenticación de Windows.
 
-Configuración
-1. Crear la base de datos en SQL Server (ver la sección "Script de creación de la base de datos" más abajo).
-2. Actualizar la cadena de conexión en `App.config` de `CapaPresentacion`. Ejemplo:
+## Requisitos
 
-```
-<connectionStrings>
-  <add name="ConexionDB"
-       connectionString="Data Source=localhost;Initial Catalog=SistemaDeControlDeAutobuses;Integrated Security=True"
-       providerName="System.Data.SqlClient" />
-</connectionStrings>
-```
+- SDK de .NET 10 o un SDK compatible.
+- SQL Server Express y `sqlcmd` para automatizar la preparación de la base de pruebas. Para los scripts de la base de desarrollo también puedes usar SSMS.
+- Windows PowerShell 5.1 o PowerShell 7, un navegador Edge o Chrome y permiso SQL para crear bases temporales de prueba.
+- Visual Studio con la carga de trabajo **ASP.NET y desarrollo web**, si quieres trabajar desde el IDE.
 
-3. Instalar las dependencias NuGet en `CapaDatos`.
-4. Compilar la solución y ejecutar.
+## Base de datos
 
-Uso rápido
-- Iniciar la aplicación, hacer login con un usuario existente.
-- Usuarios de ejemplo incluidos en el script (admin/usuario) para pruebas.
+**Base nueva.** Conéctate a SQL Server en SSMS con una cuenta que pueda crear bases de datos, abre [CrearBaseDeDatos.sql](BaseDeDatos/CrearBaseDeDatos.sql) y pulsa **Ejecutar**. El archivo crea `SistemaDeControlDeAutobuses`, sus tablas, los procedimientos y la cuenta de demostración. Si la base ya contiene tablas, el instalador se detiene para conservar los datos. El archivo se ejecuta completo desde una ventana de consulta normal.
 
-Script de creación de la base de datos
+**Base existente de una versión anterior.** Selecciona `SistemaDeControlDeAutobuses` en SSMS y ejecuta [ActualizarAsignaciones.sql](BaseDeDatos/ActualizarAsignaciones.sql) y [ActualizarAltas.sql](BaseDeDatos/ActualizarAltas.sql). Para migrar la tabla de usuarios, configura `ConnectionStrings__ConexionDB` como se muestra abajo, establece `$env:Demostracion = 'true'` y ejecuta `dotnet run --project .\CapaWeb --no-launch-profile -- --preparar-usuarios`. La migración conserva las cuentas, convierte las claves anteriores en hashes y asigna `Legado` como apellido a las cuentas anteriores, excepto al administrador predeterminado.
 
-A continuación se incluye el script SQL para crear la base de datos, tablas, procedimientos almacenados y usuarios de ejemplo. Ejecuta el script en tu instancia de SQL Server (por ejemplo, desde SQL Server Management Studio).
+## Ejecutar la web
 
-```
-CREATE DATABASE SistemaDeControlDeAutobuses;
-GO
+**Desde Visual Studio.** Abre `SistemaDeControlDeAutobuses.sln`, selecciona **CapaWeb** en el menú de inicio y pulsa **F5**. El perfil de desarrollo abre el navegador en `http://localhost:57919` y usa autenticación de Windows con la instancia local `SQLEXPRESS`.
 
-USE SistemaDeControlDeAutobuses;
-GO
+**Desde la terminal.** Ejecuta estos comandos desde la raíz del proyecto. Ajusta `Server` si tu instancia de SQL Server tiene otro nombre.
 
--- Tabla de Usuarios
-CREATE TABLE Usuarios (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Usuario NVARCHAR(50) NOT NULL UNIQUE,
-    Clave NVARCHAR(100) NOT NULL,
-    TipoUsuario NVARCHAR(20) NOT NULL -- 'Administrador' o 'Generico'
-);
-
--- Tabla de Choferes
-CREATE TABLE Choferes (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Nombre NVARCHAR(50) NOT NULL,
-    Apellido NVARCHAR(50) NOT NULL,
-    FechaNacimiento DATE NOT NULL,
-    Cedula NVARCHAR(20) NOT NULL UNIQUE,
-    Activo BIT NOT NULL DEFAULT 1
-);
-
--- Tabla de Autobuses
-CREATE TABLE Autobuses (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Marca NVARCHAR(50) NOT NULL,
-    Modelo NVARCHAR(50) NOT NULL,
-    Placa NVARCHAR(20) NOT NULL UNIQUE,
-    Color NVARCHAR(30) NOT NULL,
-    Anio INT NOT NULL,
-    Activo BIT NOT NULL DEFAULT 1
-);
-
--- Tabla de Rutas
-CREATE TABLE Rutas (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Nombre NVARCHAR(100) NOT NULL UNIQUE,
-    Activo BIT NOT NULL DEFAULT 1
-);
-
--- Tabla de Asignaciones
-CREATE TABLE Asignaciones (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    IdChofer INT NOT NULL,
-    IdAutobus INT NOT NULL,
-    IdRuta INT NOT NULL,
-    FechaAsignacion DATETIME NOT NULL DEFAULT GETDATE(),
-    Activa BIT NOT NULL DEFAULT 1,
-    FOREIGN KEY (IdChofer) REFERENCES Choferes(Id),
-    FOREIGN KEY (IdAutobus) REFERENCES Autobuses(Id),
-    FOREIGN KEY (IdRuta) REFERENCES Rutas(Id)
-);
-
--- =========================
--- PROCEDIMIENTOS ALMACENADOS
--- =========================
-
--- CRUD Usuarios
-CREATE PROCEDURE sp_Usuario_Insertar
-    @Usuario NVARCHAR(50),
-    @Clave NVARCHAR(100),
-    @TipoUsuario NVARCHAR(20)
-AS
-BEGIN
-    INSERT INTO Usuarios (Usuario, Clave, TipoUsuario)
-    VALUES (@Usuario, @Clave, @TipoUsuario)
-END
-GO
-
-CREATE PROCEDURE sp_Usuario_ObtenerPorUsuario
-    @Usuario NVARCHAR(50)
-AS
-BEGIN
-    SELECT * FROM Usuarios WHERE Usuario = @Usuario
-END
-GO
-
--- CRUD Choferes
-CREATE PROCEDURE sp_Chofer_Insertar
-    @Nombre NVARCHAR(50),
-    @Apellido NVARCHAR(50),
-    @FechaNacimiento DATE,
-    @Cedula NVARCHAR(20)
-AS
-BEGIN
-    INSERT INTO Choferes (Nombre, Apellido, FechaNacimiento, Cedula)
-    VALUES (@Nombre, @Apellido, @FechaNacimiento, @Cedula)
-END
-GO
-
-CREATE PROCEDURE sp_Chofer_Actualizar
-    @Id INT,
-    @Nombre NVARCHAR(50),
-    @Apellido NVARCHAR(50),
-    @FechaNacimiento DATE,
-    @Cedula NVARCHAR(20)
-AS
-BEGIN
-    UPDATE Choferes
-    SET Nombre = @Nombre,
-        Apellido = @Apellido,
-        FechaNacimiento = @FechaNacimiento,
-        Cedula = @Cedula
-    WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Chofer_Eliminar
-    @Id INT
-AS
-BEGIN
-    UPDATE Choferes SET Activo = 0 WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Chofer_Listar
-AS
-BEGIN
-    SELECT * FROM Choferes WHERE Activo = 1
-END
-GO
-
-CREATE PROCEDURE sp_Chofer_Disponibles
-AS
-BEGIN
-    SELECT c.*
-    FROM Choferes c
-    WHERE c.Activo = 1
-      AND c.Id NOT IN (
-        SELECT IdChofer FROM Asignaciones WHERE Activa = 1
-      )
-END
-GO
-
--- CRUD Autobuses
-CREATE PROCEDURE sp_Autobus_Insertar
-    @Marca NVARCHAR(50),
-    @Modelo NVARCHAR(50),
-    @Placa NVARCHAR(20),
-    @Color NVARCHAR(30),
-    @Anio INT
-AS
-BEGIN
-    INSERT INTO Autobuses (Marca, Modelo, Placa, Color, Anio)
-    VALUES (@Marca, @Modelo, @Placa, @Color, @Anio)
-END
-GO
-
-CREATE PROCEDURE sp_Autobus_Actualizar
-    @Id INT,
-    @Marca NVARCHAR(50),
-    @Modelo NVARCHAR(50),
-    @Placa NVARCHAR(20),
-    @Color NVARCHAR(30),
-    @Anio INT
-AS
-BEGIN
-    UPDATE Autobuses
-    SET Marca = @Marca,
-        Modelo = @Modelo,
-        Placa = @Placa,
-        Color = @Color,
-        Anio = @Anio
-    WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Autobus_Eliminar
-    @Id INT
-AS
-BEGIN
-    UPDATE Autobuses SET Activo = 0 WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Autobus_Listar
-AS
-BEGIN
-    SELECT * FROM Autobuses WHERE Activo = 1
-END
-GO
-
-CREATE PROCEDURE sp_Autobus_Disponibles
-AS
-BEGIN
-    SELECT a.*
-    FROM Autobuses a
-    WHERE a.Activo = 1
-      AND a.Id NOT IN (
-        SELECT IdAutobus FROM Asignaciones WHERE Activa = 1
-      )
-END
-GO
-
--- CRUD Rutas
-CREATE PROCEDURE sp_Ruta_Insertar
-    @Nombre NVARCHAR(100)
-AS
-BEGIN
-    INSERT INTO Rutas (Nombre)
-    VALUES (@Nombre)
-END
-GO
-
-CREATE PROCEDURE sp_Ruta_Actualizar
-    @Id INT,
-    @Nombre NVARCHAR(100)
-AS
-BEGIN
-    UPDATE Rutas
-    SET Nombre = @Nombre
-    WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Ruta_Eliminar
-    @Id INT
-AS
-BEGIN
-    UPDATE Rutas SET Activo = 0 WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Ruta_Listar
-AS
-BEGIN
-    SELECT * FROM Rutas WHERE Activo = 1
-END
-GO
-
-CREATE PROCEDURE sp_Ruta_Disponibles
-AS
-BEGIN
-    SELECT r.*
-    FROM Rutas r
-    WHERE r.Activo = 1
-      AND r.Id NOT IN (
-        SELECT IdRuta FROM Asignaciones WHERE Activa = 1
-      )
-END
-GO
-
--- CRUD Asignaciones
-CREATE PROCEDURE sp_Asignacion_Insertar
-    @IdChofer INT,
-    @IdAutobus INT,
-    @IdRuta INT
-AS
-BEGIN
-    -- Desactivar asignaciones previas de los mismos elementos
-    UPDATE Asignaciones SET Activa = 0 WHERE IdChofer = @IdChofer OR IdAutobus = @IdAutobus OR IdRuta = @IdRuta AND Activa = 1
-
-    INSERT INTO Asignaciones (IdChofer, IdAutobus, IdRuta, Activa)
-    VALUES (@IdChofer, @IdAutobus, @IdRuta, 1)
-END
-GO
-
-CREATE PROCEDURE sp_Asignacion_Finalizar
-    @Id INT
-AS
-BEGIN
-    UPDATE Asignaciones SET Activa = 0 WHERE Id = @Id
-END
-GO
-
-CREATE PROCEDURE sp_Asignacion_Listar
-AS
-BEGIN
-    SELECT a.Id, c.Nombre + ' ' + c.Apellido AS Chofer, ab.Placa AS Autobus, r.Nombre AS Ruta, a.FechaAsignacion, a.Activa
-    FROM Asignaciones a
-    INNER JOIN Choferes c ON a.IdChofer = c.Id
-    INNER JOIN Autobuses ab ON a.IdAutobus = ab.Id
-    INNER JOIN Rutas r ON a.IdRuta = r.Id
-END
-GO
-
-INSERT INTO Usuarios (Usuario, Clave, TipoUsuario)
-VALUES ('admin', 'admin123', 'Administrador'),
-       ('usuario', 'usuario123', 'Generico');
+```powershell
+$env:ConnectionStrings__ConexionDB = 'Server=lpc:.\SQLEXPRESS;Database=SistemaDeControlDeAutobuses;Integrated Security=True;TrustServerCertificate=True'
+dotnet run --project .\CapaWeb --no-launch-profile -- --urls http://127.0.0.1:5190
 ```
 
-Notas y recomendaciones
-- Las contraseñas en el script son de ejemplo en texto plano. En producción se debe almacenar un hash seguro.
-- Ajusta la cadena de conexión según tu servidor SQL.
+Cuando la terminal indique `Now listening on`, abre `http://127.0.0.1:5190` en el navegador. Inicia sesión con la cuenta de demostración o elige **Crear cuenta** para probar el rol genérico. Si tu instancia de SQL Server tiene otro nombre, ajusta el valor de `Server`.
+
+## Reglas cubiertas
+
+- El registro acepta nombres y apellidos de hasta 50 caracteres con letras y espacios, incluidas tildes y ñ. Acepta contraseñas de hasta 128 caracteres con letras, dígitos y el símbolo `@`.
+- La web valida la fecha de nacimiento entre el 1 de enero de 1900 y hoy, y el año del autobús entre 1900 y el año actual. El nombre de una ruta admite hasta 100 caracteres.
+- Agregar una ruta, autobús o chofer con el mismo nombre, placa o cédula de un registro dado de baja lo reactiva. Si sigue activo, la aplicación muestra un aviso.
+- Al dar de baja un chofer, un autobús o una ruta se eliminan sus asignaciones relacionadas. Una asignación finalizada libera los recursos.
+
+## Selenium WebDriver
+
+Las pruebas usan **C# y NUnit** para compartir el entorno .NET con la aplicación. Usan WebDriver, esperas explícitas e identificadores HTML estables. NuGet instala los paquetes de NUnit y Selenium. Selenium Manager puede preparar el controlador del navegador al primer uso. También se admite un controlador local que coincida con la versión del navegador.
+
+```powershell
+dotnet restore SistemaDeControlDeAutobuses.sln
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./QA/EjecutarPruebas.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./QA/EjecutarPruebas.ps1 -Caso CP0501
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./QA/EjecutarPruebas.ps1 -Visible
+```
+
+Por defecto se usa Edge y `lpc:.\SQLEXPRESS`. Usa `-ServidorSql` si tu instancia tiene otro nombre, `-Navegador chrome` si usas Chrome, `-WebDriver` con la ruta absoluta a un controlador ya instalado o `-Puerto` para cambiar el puerto de pruebas. La suite compila en una carpeta propia, inicia su servidor local y crea una base SQL exclusiva por ejecución. Limpia los datos entre escenarios y elimina la base temporal al terminar.
+
+Los artefactos se guardan en `.artifacts/qa/<ejecución>/`.
+
+- `reporte.html` muestra totales, duración, resultados y los enlaces a las capturas.
+- `capturas/CPxxxx.png` contiene la imagen del estado final de cada escenario con navegador iniciado.
+- `resultado.trx` conserva los resultados originales de NUnit.
+- `trazabilidad.csv` relaciona historias, criterios, métodos, resultados y evidencias.
+
+Los informes se generan localmente y están excluidos del repositorio.
+
+Consulta el [resumen de la ejecución verificada](QA/Resultados.md) para ver el resultado de la suite.
+
+## Estructura del proyecto
+
+| Carpeta | Contenido |
+|---|---|
+| `CapaEntidad`, `CapaNegocio`, `CapaDatos` | Modelos, reglas compartidas y acceso a SQL Server |
+| `CapaWeb` | Interfaz web ASP.NET Core Razor Pages |
+| `BaseDeDatos` | Esquema y procedimientos de SQL Server |
+| `PruebasSelenium` | Escenarios NUnit y automatización del navegador |
+| `QA` | Scripts de ejecución, casos de prueba y resultados |
+
+## Documentación de pruebas
+
+- [Historias de usuario y criterios de aceptación](QA/Jira.md) · [Historias en CSV](QA/Jira.csv)
+- [Casos de prueba](QA/Casos.md) · [Matriz de trazabilidad](QA/Trazabilidad.md)

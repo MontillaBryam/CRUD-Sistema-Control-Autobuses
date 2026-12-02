@@ -1,0 +1,73 @@
+@page
+@model AsignacionesModel
+@{ ViewData["Title"] = "Asignaciones"; }
+<section class="tarjeta">
+<h1 id="titulo-asignaciones">@(Model.Administrador ? "Asignaciones" : "Ver asignaciones")</h1>
+@if (Model.Aviso is not null) { <p id="aviso" class="aviso" role="status">@Model.Aviso</p> }
+@if (Model.Administrador)
+{
+    <form method="post" asp-page-handler="Guardar" asp-route-id="@Model.Editar">
+        <h2>@(Model.Editar.HasValue ? "Editar asignación" : "Nueva asignación")</h2>
+        <div class="campos">
+            <div><label for="chofer">Chofer</label><select id="chofer" name="IdChofer">
+                <option value="0">Selecciona un chofer</option>
+                @foreach (var chofer in Model.Choferes)
+                {
+                    <option value="@chofer.Id" selected="@(Model.IdChofer == chofer.Id)">@chofer.Nombre @chofer.Apellido</option>
+                }
+            </select></div>
+            <div><label for="autobus">Autobús</label><select id="autobus" name="IdAutobus">
+                <option value="0">Selecciona un autobús</option>
+                @foreach (var autobus in Model.Autobuses)
+                {
+                    <option value="@autobus.Id" selected="@(Model.IdAutobus == autobus.Id)">@autobus.Placa</option>
+                }
+            </select></div>
+            <div><label for="ruta">Ruta</label><select id="ruta" name="IdRuta">
+                <option value="0">Selecciona una ruta</option>
+                @foreach (var ruta in Model.Rutas)
+                {
+                    <option value="@ruta.Id" selected="@(Model.IdRuta == ruta.Id)">@ruta.Nombre</option>
+                }
+            </select></div>
+        </div>
+        <div class="acciones">
+            <button id="guardar">@(Model.Editar.HasValue ? "Guardar cambios" : "Asignar")</button>
+            @if (Model.Editar.HasValue) { <a class="secundario" asp-page="/Asignaciones">Cancelar</a> }
+        </div>
+        @if (Model.Error is not null) { <p id="error-asignacion" class="error" role="alert">@Model.Error</p> }
+    </form>
+}
+<div class="listado">
+<table id="lista">
+    <thead><tr><th>Chofer</th><th>Autobús</th><th>Ruta</th><th>Fecha</th><th>Estado</th>
+        @if (Model.Administrador) { <th>Acciones</th> }
+    </tr></thead>
+    <tbody>
+    @foreach (var fila in Model.Filas)
+    {
+        <tr data-id="@fila.Id">
+            <td>@fila.Chofer</td><td>@fila.Autobus</td><td>@fila.Ruta</td>
+            <td>@fila.FechaAsignacion.ToString("dd/MM/yyyy HH:mm")</td><td>@(fila.Activa ? "Activa" : "Finalizada")</td>
+            @if (Model.Administrador)
+            {
+                <td class="acciones">
+                    <a data-accion="editar" asp-page="/Asignaciones" asp-route-editar="@fila.Id">Editar</a>
+                    @if (fila.Activa)
+                    {
+                        <form method="post" asp-page-handler="Finalizar" asp-route-id="@fila.Id">
+                            <button class="secundario" data-accion="finalizar">Finalizar</button>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="Eliminar" asp-route-id="@fila.Id">
+                        <button class="peligro" data-accion="eliminar">Eliminar</button>
+                    </form>
+                </td>
+            }
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.Filas.Count == 0) { <p id="sin-registros">No hay asignaciones.</p> }
+</div>
+</section>

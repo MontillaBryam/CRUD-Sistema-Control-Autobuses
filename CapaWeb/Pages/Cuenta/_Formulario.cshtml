@@ -1,0 +1,24 @@
+@model CapaWeb.Pages.Cuenta.CuentaModel
+@{
+    bool registro = (bool)(ViewData["Registro"] ?? false);
+}
+<section class="tarjeta cuenta">
+    <h1>@(registro ? "Crea tu cuenta" : "Iniciar sesión")</h1>
+    <form method="post" asp-page="@(registro ? "/Cuenta/Registro" : "/Cuenta/Login")">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="Nombre" value="@Model.Nombre" autocomplete="given-name" />
+        <label for="apellido">Apellido</label>
+        <input id="apellido" name="Apellido" value="@Model.Apellido" autocomplete="family-name" />
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="Clave" type="password" autocomplete="@(registro ? "new-password" : "current-password")" />
+        <button id="guardar" type="submit">@(registro ? "Registrarte" : "Iniciar sesión")</button>
+        @if (Model.Error is not null)
+        {
+            <p id="error-cuenta" class="error" role="alert">@Model.Error</p>
+        }
+    </form>
+    <div class="alternar">
+        <span>@(registro ? "¿Ya estás registrado?" : "¿Aún no tienes una cuenta?")</span>
+        <a id="alternar-cuenta" asp-page="@(registro ? "/Cuenta/Login" : "/Cuenta/Registro")">@(registro ? "Iniciar sesión" : "Crear cuenta")</a>
+    </div>
+</section>

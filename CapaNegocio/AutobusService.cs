@@ -11,6 +11,7 @@ namespace CapaNegocio
     public class AutobusService
     {
         private readonly AutobusRepository _repo = new AutobusRepository();
+        private const string MensajeDuplicado = "Ya existe un autobús registrado con esa placa.";
 
         public List<Autobus> Listar()
         {
@@ -19,12 +20,12 @@ namespace CapaNegocio
 
         public void Insertar(Autobus autobus)
         {
-            _repo.Insertar(autobus);
+            RegistroDuplicadoException.Ejecutar(() => _repo.Insertar(autobus), MensajeDuplicado);
         }
 
         public void Actualizar(Autobus autobus)
         {
-            _repo.Actualizar(autobus);
+            RegistroDuplicadoException.Ejecutar(() => _repo.Actualizar(autobus), MensajeDuplicado);
         }
 
         public void Eliminar(int id)

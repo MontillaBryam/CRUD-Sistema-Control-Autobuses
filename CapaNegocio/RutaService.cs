@@ -11,6 +11,7 @@ namespace CapaNegocio
     public class RutaService
     {
         private readonly RutaRepository _repo = new RutaRepository();
+        private const string MensajeDuplicado = "Ya existe una ruta registrada con ese nombre.";
 
         public List<Ruta> Listar()
         {
@@ -19,12 +20,12 @@ namespace CapaNegocio
 
         public void Insertar(Ruta ruta)
         {
-            _repo.Insertar(ruta);
+            RegistroDuplicadoException.Ejecutar(() => _repo.Insertar(ruta), MensajeDuplicado);
         }
 
         public void Actualizar(Ruta ruta)
         {
-            _repo.Actualizar(ruta);
+            RegistroDuplicadoException.Ejecutar(() => _repo.Actualizar(ruta), MensajeDuplicado);
         }
 
         public void Eliminar(int id)

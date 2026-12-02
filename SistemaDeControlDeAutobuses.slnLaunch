@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "CapaWeb",
+    "Projects": [
+      {
+        "Path": "CapaWeb\\CapaWeb.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

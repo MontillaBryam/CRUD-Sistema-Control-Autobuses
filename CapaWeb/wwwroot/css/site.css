@@ -1,0 +1,34 @@
+:root { color-scheme: light; font-family: "Segoe UI",system-ui,sans-serif; color:#172d33; background:#f1f6f6; font-size:16px; }
+* { box-sizing:border-box; }
+body { margin:0; }
+a { color:#07578b; }
+.encabezado { background:#103f43; color:white; }
+.navegacion { max-width:72rem; margin:auto; padding:1rem 1.35rem; display:flex; align-items:center; gap:1.3rem; flex-wrap:wrap; }
+.navegacion a { color:white; text-decoration:none; }
+.navegacion a:hover { text-decoration:underline; }
+.marca { font-size:1.14rem; font-weight:750; margin-right:auto; }
+.enlaces,.acciones,.accesos { display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; }
+.contenido { max-width:72rem; margin:auto; padding:2.6rem 1.35rem; }
+.tarjeta { background:white; padding:clamp(1rem,4vw,2rem); border:1px solid #cbdcdd; border-radius:.8rem; }
+.cuenta { max-width:28rem; margin:1rem auto; }
+h1 { margin:0 0 1.1rem; line-height:1.2; }
+h2 { font-size:1.2rem; margin:0 0 1rem; }
+label { display:block; font-weight:600; margin-bottom:.3rem; }
+input,select { width:100%; border:1px solid #819da1; border-radius:.3rem; padding:.62rem; font:inherit; color:inherit; background:white; margin-bottom:.95rem; }
+button,.secundario,.accesos a { font:inherit; font-weight:600; border:1px solid transparent; border-radius:.35rem; padding:.6rem .95rem; display:inline-block; text-decoration:none; cursor:pointer; }
+button,.accesos a { background:#0a6669; color:white; }
+button:hover,.accesos a:hover { background:#084e51; }
+.secundario { color:#103f43; background:white; border-color:#a9c5c6; }
+.secundario:hover { background:#e6f0ef; }
+.peligro { background:#923034; }
+.peligro:hover { background:#72292c; }
+.alternar { display:grid; justify-items:end; gap:.25rem; color:#586467; margin-top:1.5rem; }
+.error,.aviso { border-left:4px solid; padding:.65rem .85rem; }
+.error { color:#8c252c; background:#fff2f2; }
+.aviso { color:#175149; background:#e8f7f1; }
+.campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:0 1rem; }
+.listado { overflow:auto; margin-top:1.5rem; }
+table { width:100%; border-collapse:collapse; text-align:left; }
+th,td { padding:.7rem .55rem; border-bottom:1px solid #d6e3e3; white-space:nowrap; }
+thead { background:#e8f1f1; }
+:focus-visible { outline:3px solid #b26302; outline-offset:2px; }

@@ -1,0 +1,20 @@
+@page
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@{
+    ViewData["Title"] = "Inicio";
+    bool administrador = User.IsInRole(Usuario.Administrador);
+}
+<section class="tarjeta">
+    <h1 id="panel-rol">@(administrador ? "Panel de administración" : "Panel de consulta")</h1>
+    <p id="bienvenida">Bienvenido, @User.Identity?.Name.</p>
+    <div class="accesos">
+        @if (administrador)
+        {
+            <a asp-page="/Catalogo" asp-route-tipo="choferes">Gestionar choferes</a>
+            <a asp-page="/Catalogo" asp-route-tipo="autobuses">Gestionar autobuses</a>
+        }
+        <a asp-page="/Catalogo" asp-route-tipo="rutas">@(administrador ? "Gestionar rutas" : "Ver rutas")</a>
+        <a asp-page="/Asignaciones">@(administrador ? "Gestionar asignaciones" : "Ver asignaciones")</a>
+    </div>
+</section>

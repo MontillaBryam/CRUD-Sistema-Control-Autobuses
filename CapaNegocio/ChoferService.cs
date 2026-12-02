@@ -11,6 +11,7 @@ namespace CapaNegocio
     public class ChoferService
     {
         private readonly ChoferRepository _repo = new ChoferRepository();
+        private const string MensajeDuplicado = "Ya existe un chofer registrado con esa cédula.";
 
         public List<Chofer> Listar()
         {
@@ -19,12 +20,12 @@ namespace CapaNegocio
 
         public void Insertar(Chofer chofer)
         {
-            _repo.Insertar(chofer);
+            RegistroDuplicadoException.Ejecutar(() => _repo.Insertar(chofer), MensajeDuplicado);
         }
 
         public void Actualizar(Chofer chofer)
         {
-            _repo.Actualizar(chofer);
+            RegistroDuplicadoException.Ejecutar(() => _repo.Actualizar(chofer), MensajeDuplicado);
         }
 
         public void Eliminar(int id)

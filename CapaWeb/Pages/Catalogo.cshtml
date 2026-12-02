@@ -1,0 +1,65 @@
+@page "/Catalogo/{tipo}"
+@model CatalogoModel
+@{ ViewData["Title"] = Model.Titulo; }
+<section class="tarjeta">
+<h1 id="titulo-catalogo">@Model.Titulo</h1>
+@if (Model.Aviso is not null) { <p class="aviso" id="aviso" role="status">@Model.Aviso</p> }
+@if (Model.Administrador)
+{
+    if (Model.ConfirmarBaja is int baja)
+    {
+        <form method="post" asp-page-handler="Eliminar" asp-route-tipo="@Model.Modulo" asp-route-id="@baja">
+            <h2>Eliminar registro</h2>
+            <p>Se eliminarán también las asignaciones relacionadas.</p>
+            <div class="acciones">
+                <button id="confirmar-eliminar" class="peligro">Confirmar eliminación</button>
+                <a id="cancelar-eliminar" class="secundario" asp-page="/Catalogo" asp-route-tipo="@Model.Modulo">Cancelar</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Guardar" asp-route-tipo="@Model.Modulo" asp-route-id="@Model.Editar" novalidate>
+            <h2>@(Model.Editar.HasValue ? "Editar registro" : "Agregar registro")</h2>
+            <div class="campos">
+            @foreach (var campo in Model.Campos)
+            {
+                <div>
+                    <label for="@campo.Clave">@campo.Etiqueta</label>
+                    <input id="@campo.Clave" name="Valores[@campo.Clave]" type="@campo.Tipo" value="@Model.Valores.GetValueOrDefault(campo.Clave)" />
+                </div>
+            }
+            </div>
+            <div class="acciones">
+                <button id="guardar">@(Model.Editar.HasValue ? "Guardar cambios" : "Agregar")</button>
+                @if (Model.Editar.HasValue) { <a class="secundario" asp-page="/Catalogo" asp-route-tipo="@Model.Modulo">Cancelar</a> }
+            </div>
+            @if (Model.Error is not null) { <p class="error" id="error-catalogo" role="alert">@Model.Error</p> }
+        </form>
+    }
+}
+<div class="listado">
+    <table id="lista">
+        <thead><tr>
+            @foreach (var campo in Model.Campos) { <th scope="col">@campo.Etiqueta</th> }
+            @if (Model.Administrador) { <th scope="col">Acciones</th> }
+        </tr></thead>
+        <tbody>
+        @foreach (var fila in Model.Filas)
+        {
+            <tr data-id="@fila.Id">
+            @foreach (var dato in fila.Datos) { <td>@dato</td> }
+            @if (Model.Administrador)
+            {
+                <td class="acciones">
+                    <a data-accion="editar" asp-page="/Catalogo" asp-route-tipo="@Model.Modulo" asp-route-editar="@fila.Id">Editar</a>
+                    <a data-accion="eliminar" asp-page="/Catalogo" asp-route-tipo="@Model.Modulo" asp-route-eliminar="@fila.Id">Eliminar</a>
+                </td>
+            }
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Filas.Count == 0) { <p id="sin-registros">No hay registros activos.</p> }
+</div>
+</section>

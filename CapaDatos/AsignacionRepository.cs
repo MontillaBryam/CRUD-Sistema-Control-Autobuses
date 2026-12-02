@@ -24,6 +24,9 @@ namespace CapaDatos
                 lista.Add(new Asignacion
                 {
                     Id = (int)dr["Id"],
+                    IdChofer = (int)dr["IdChofer"],
+                    IdAutobus = (int)dr["IdAutobus"],
+                    IdRuta = (int)dr["IdRuta"],
                     Chofer = dr["Chofer"].ToString(),
                     Autobus = dr["Autobus"].ToString(),
                     Ruta = dr["Ruta"].ToString(),
@@ -36,9 +39,20 @@ namespace CapaDatos
 
         public void Insertar(Asignacion asignacion)
         {
+            Guardar(asignacion, null);
+        }
+
+        public void Actualizar(Asignacion asignacion)
+        {
+            Guardar(asignacion, asignacion.Id);
+        }
+
+        private void Guardar(Asignacion asignacion, int? id)
+        {
             using var conn = Conexion.ObtenerConexion();
-            using var cmd = new SqlCommand("sp_Asignacion_Insertar", conn);
+            using var cmd = new SqlCommand("sp_Asignacion_Guardar", conn);
             cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@Id", SqlDbType.Int).Value = (object?)id ?? DBNull.Value;
             cmd.Parameters.AddWithValue("@IdChofer", asignacion.IdChofer);
             cmd.Parameters.AddWithValue("@IdAutobus", asignacion.IdAutobus);
             cmd.Parameters.AddWithValue("@IdRuta", asignacion.IdRuta);
@@ -48,20 +62,31 @@ namespace CapaDatos
 
         public void Finalizar(int id)
         {
+            EjecutarPorId("sp_Asignacion_Finalizar", id);
+        }
+
+        public void Eliminar(int id)
+        {
+            EjecutarPorId("sp_Asignacion_Eliminar", id);
+        }
+
+        private static void EjecutarPorId(string procedimiento, int id)
+        {
             using var conn = Conexion.ObtenerConexion();
-            using var cmd = new SqlCommand("sp_Asignacion_Finalizar", conn);
+            using var cmd = new SqlCommand(procedimiento, conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@Id", id);
             conn.Open();
             cmd.ExecuteNonQuery();
         }
 
-        public List<Chofer> ChoferesDisponibles()
+        public List<Chofer> ChoferesDisponibles(int? idAsignacion = null)
         {
             var lista = new List<Chofer>();
             using var conn = Conexion.ObtenerConexion();
             using var cmd = new SqlCommand("sp_Chofer_Disponibles", conn);
             cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@IdAsignacion", SqlDbType.Int).Value = (object?)idAsignacion ?? DBNull.Value;
             conn.Open();
             using var dr = cmd.ExecuteReader();
             while (dr.Read())
@@ -76,12 +101,13 @@ namespace CapaDatos
             return lista;
         }
 
-        public List<Autobus> AutobusesDisponibles()
+        public List<Autobus> AutobusesDisponibles(int? idAsignacion = null)
         {
             var lista = new List<Autobus>();
             using var conn = Conexion.ObtenerConexion();
             using var cmd = new SqlCommand("sp_Autobus_Disponibles", conn);
             cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@IdAsignacion", SqlDbType.Int).Value = (object?)idAsignacion ?? DBNull.Value;
             conn.Open();
             using var dr = cmd.ExecuteReader();
             while (dr.Read())
@@ -95,12 +121,13 @@ namespace CapaDatos
             return lista;
         }
 
-        public List<Ruta> RutasDisponibles()
+        public List<Ruta> RutasDisponibles(int? idAsignacion = null)
         {
             var lista = new List<Ruta>();
             using var conn = Conexion.ObtenerConexion();
             using var cmd = new SqlCommand("sp_Ruta_Disponibles", conn);
             cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@IdAsignacion", SqlDbType.Int).Value = (object?)idAsignacion ?? DBNull.Value;
             conn.Open();
             using var dr = cmd.ExecuteReader();
             while (dr.Read())

@@ -1,0 +1,433 @@
+[
+  {
+    "id": "CP0101",
+    "historia": "HU-01",
+    "criterios": [
+      "A1"
+    ],
+    "nombre": "Navegar y crear cuenta",
+    "tipo": "Camino feliz",
+    "precondiciones": "Sesión cerrada y base vacía de usuarios genéricos",
+    "datos": "María José, Peña, Prueba@123",
+    "pasos": [
+      "Abre login y pulsa Crear cuenta",
+      "Verifica que el campo de clave esté enmascarado",
+      "Vuelve a login y abre el registro de nuevo",
+      "Envía los campos"
+    ],
+    "esperado": "Se puede alternar entre páginas y el registro abre Panel de consulta."
+  },
+  {
+    "id": "CP0102",
+    "historia": "HU-01",
+    "criterios": [
+      "R2",
+      "A2"
+    ],
+    "nombre": "Duplicado exacto",
+    "tipo": "Negativa",
+    "precondiciones": "No hay cuentas genéricas antes del escenario",
+    "datos": "María José, Peña, Prueba@123 y Prueba@456",
+    "pasos": [
+      "Registra la primera cuenta",
+      "Cierra sesión y repite el registro",
+      "Comprueba el aviso y usa la segunda clave"
+    ],
+    "esperado": "El duplicado muestra Usuario ya registrado. La clave distinta permite crear la cuenta."
+  },
+  {
+    "id": "CP0103",
+    "historia": "HU-01",
+    "criterios": [
+      "A2",
+      "R1"
+    ],
+    "nombre": "Longitudes de nombre y clave",
+    "tipo": "Límite",
+    "precondiciones": "Formulario de registro sin sesión",
+    "datos": "Nombre con 51 y 50 letras A; clave con 129 y 128 letras A",
+    "pasos": [
+      "Envía el nombre de 51 letras",
+      "Prueba 50 letras con clave de 129",
+      "Repite con clave de 128"
+    ],
+    "esperado": "Se muestran los límites de 50 y 128. Los valores máximos válidos permiten el registro."
+  },
+  {
+    "id": "CP0104",
+    "historia": "HU-01",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Caracteres y campos obligatorios",
+    "tipo": "Negativa",
+    "precondiciones": "Formulario de registro sin sesión",
+    "datos": "Ana2; Peña-; Prueba!; apellido vacío",
+    "pasos": [
+      "Envía los datos alterando un campo cada vez",
+      "Lee el aviso después de cada envío"
+    ],
+    "esperado": "Se rechazan el número, el signo en el apellido, el signo en la clave y el apellido vacío."
+  },
+  {
+    "id": "CP0201",
+    "historia": "HU-02",
+    "criterios": [
+      "A1"
+    ],
+    "nombre": "Administrador predeterminado",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador de demostración preparado",
+    "datos": "admin, apellido vacío, admin123",
+    "pasos": [
+      "Abre el login",
+      "Completa nombre y contraseña",
+      "Envía el formulario"
+    ],
+    "esperado": "Abre Panel de administración y permite navegar a Choferes."
+  },
+  {
+    "id": "CP0202",
+    "historia": "HU-02",
+    "criterios": [
+      "A2"
+    ],
+    "nombre": "Acceso genérico",
+    "tipo": "Camino feliz",
+    "precondiciones": "Cuenta creada dentro del escenario",
+    "datos": "María José, Peña, Prueba@123",
+    "pasos": [
+      "Crea la cuenta",
+      "Cierra sesión",
+      "Inicia sesión con las tres credenciales"
+    ],
+    "esperado": "Abre Panel de consulta."
+  },
+  {
+    "id": "CP0203",
+    "historia": "HU-02",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Contraseña incorrecta",
+    "tipo": "Negativa",
+    "precondiciones": "Sesión cerrada",
+    "datos": "admin, apellido vacío, incorrecta",
+    "pasos": [
+      "Completa los datos",
+      "Envía el login"
+    ],
+    "esperado": "Muestra Usuario no registrado."
+  },
+  {
+    "id": "CP0204",
+    "historia": "HU-02",
+    "criterios": [
+      "R2"
+    ],
+    "nombre": "Credenciales vacías y longitud del nombre",
+    "tipo": "Límite",
+    "precondiciones": "Sesión cerrada",
+    "datos": "Apellido vacío, nombre vacío, clave vacía y nombre de 51 caracteres",
+    "pasos": [
+      "Prueba cada combinación por separado",
+      "Lee el mensaje bajo el botón"
+    ],
+    "esperado": "Los campos requeridos se rechazan y el nombre de 51 caracteres no permite acceder."
+  },
+  {
+    "id": "CP0301",
+    "historia": "HU-03",
+    "criterios": [
+      "A1"
+    ],
+    "nombre": "CRUD de choferes",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "Andrea Mora, CEDULA-QA, 2000-01-01; edición Ana",
+    "pasos": [
+      "Crea el chofer",
+      "Verifica la fila",
+      "Edita el nombre",
+      "Confirma la baja"
+    ],
+    "esperado": "Los cambios se ven en la lista y al eliminar aparece el estado vacío."
+  },
+  {
+    "id": "CP0302",
+    "historia": "HU-03",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Cédula activa duplicada",
+    "tipo": "Negativa",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "CEDULA-QA repetida",
+    "pasos": [
+      "Crea el primer chofer",
+      "Intenta repetir la cédula",
+      "Revisa lista y aviso"
+    ],
+    "esperado": "Se explica el duplicado de cédula y se conserva una fila."
+  },
+  {
+    "id": "CP0303",
+    "historia": "HU-03",
+    "criterios": [
+      "A2",
+      "R2"
+    ],
+    "nombre": "Fecha de nacimiento máxima",
+    "tipo": "Límite",
+    "precondiciones": "Administrador y reloj del entorno de pruebas",
+    "datos": "Mañana y hoy",
+    "pasos": [
+      "Envía la fecha de mañana",
+      "Repite con la fecha de hoy"
+    ],
+    "esperado": "Mañana se rechaza y hoy se guarda."
+  },
+  {
+    "id": "CP0401",
+    "historia": "HU-04",
+    "criterios": [
+      "A1"
+    ],
+    "nombre": "CRUD de autobuses",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "Marca QA, Modelo QA, PLACA-QA, Blanco, 2020; edición Verde",
+    "pasos": [
+      "Crea el autobús",
+      "Verifica la lista",
+      "Edita el color",
+      "Confirma la baja"
+    ],
+    "esperado": "El color cambia y la lista se vacía al eliminar."
+  },
+  {
+    "id": "CP0402",
+    "historia": "HU-04",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Placa activa duplicada",
+    "tipo": "Negativa",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "PLACA-QA repetida",
+    "pasos": [
+      "Crea el primer autobús",
+      "Intenta repetir la placa",
+      "Revisa el aviso"
+    ],
+    "esperado": "Se conserva una fila y el aviso identifica la placa."
+  },
+  {
+    "id": "CP0403",
+    "historia": "HU-04",
+    "criterios": [
+      "A2",
+      "R2"
+    ],
+    "nombre": "Año máximo del autobús",
+    "tipo": "Límite",
+    "precondiciones": "Administrador y reloj del entorno de pruebas",
+    "datos": "Año actual más uno; año actual",
+    "pasos": [
+      "Envía el año futuro",
+      "Repite con el año actual"
+    ],
+    "esperado": "El futuro se rechaza y el año actual se guarda."
+  },
+  {
+    "id": "CP0501",
+    "historia": "HU-05",
+    "criterios": [
+      "A1"
+    ],
+    "nombre": "CRUD y reactivación de Churchill",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "Churchill QA, Churchill editada",
+    "pasos": [
+      "Agrega la ruta",
+      "Edita su nombre y anota el ID",
+      "Da de baja la ruta",
+      "Agrega el último nombre de nuevo"
+    ],
+    "esperado": "Reaparece una sola ruta con el mismo ID."
+  },
+  {
+    "id": "CP0502",
+    "historia": "HU-05",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Duplicado y cancelación de baja",
+    "tipo": "Negativa",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "Churchill QA repetida",
+    "pasos": [
+      "Agrega dos veces el nombre",
+      "Abre la confirmación de baja",
+      "Pulsa Cancelar"
+    ],
+    "esperado": "Aparece el aviso y la ruta permanece activa."
+  },
+  {
+    "id": "CP0503",
+    "historia": "HU-05",
+    "criterios": [
+      "A2",
+      "R2"
+    ],
+    "nombre": "Longitud máxima de ruta",
+    "tipo": "Límite",
+    "precondiciones": "Administrador con catálogo vacío",
+    "datos": "101 y 100 letras R",
+    "pasos": [
+      "Envía el nombre de 101 caracteres",
+      "Repite con 100"
+    ],
+    "esperado": "El primero se rechaza y el segundo se muestra en la lista."
+  },
+  {
+    "id": "CP0601",
+    "historia": "HU-06",
+    "criterios": [
+      "A1"
+    ],
+    "nombre": "Crear y finalizar asignación",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador y un recurso disponible de cada tipo",
+    "datos": "Andrea Mora, PLACA-QA, Churchill QA",
+    "pasos": [
+      "Selecciona los tres recursos",
+      "Guarda",
+      "Finaliza la asignación"
+    ],
+    "esperado": "Pasa de Activa a Finalizada y vuelve la ruta al selector."
+  },
+  {
+    "id": "CP0602",
+    "historia": "HU-06",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Bloquear recursos ocupados",
+    "tipo": "Negativa",
+    "precondiciones": "Administrador y recursos sin asignar al inicio",
+    "datos": "La misma combinación de chofer, autobús y ruta",
+    "pasos": [
+      "Crea la asignación",
+      "Comprueba que los recursos no se ofrecen",
+      "Simula una selección anterior a la reserva y envía"
+    ],
+    "esperado": "Se rechaza el guardado y permanece una asignación."
+  },
+  {
+    "id": "CP0603",
+    "historia": "HU-06",
+    "criterios": [
+      "A2",
+      "R2"
+    ],
+    "nombre": "Disponibilidad de cero y un recurso por tipo",
+    "tipo": "Límite",
+    "precondiciones": "Administrador con catálogos vacíos",
+    "datos": "Selección 0, después un recurso de cada tipo",
+    "pasos": [
+      "Intenta guardar sin recursos",
+      "Prepara una combinación válida",
+      "Selecciona y guarda"
+    ],
+    "esperado": "Se rechaza la selección 0 y se acepta la combinación válida."
+  },
+  {
+    "id": "CP0604",
+    "historia": "HU-06",
+    "criterios": [
+      "A2"
+    ],
+    "nombre": "Editar y eliminar asignación",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador y recursos disponibles",
+    "datos": "La combinación de prueba",
+    "pasos": [
+      "Crea una asignación",
+      "Abre Editar y guarda los valores seleccionados",
+      "Elimina la fila"
+    ],
+    "esperado": "El cambio se guarda, la fila desaparece y la ruta se libera."
+  },
+  {
+    "id": "CP0605",
+    "historia": "HU-06",
+    "criterios": [
+      "A3"
+    ],
+    "nombre": "Baja relacionada y reactivación",
+    "tipo": "Camino feliz",
+    "precondiciones": "Administrador y recursos disponibles",
+    "datos": "Churchill QA asignada",
+    "pasos": [
+      "Crea la asignación",
+      "Da de baja la ruta",
+      "Reactívala por nombre",
+      "Consulta asignaciones"
+    ],
+    "esperado": "El listado sigue vacío y la ruta queda disponible."
+  },
+  {
+    "id": "CP0701",
+    "historia": "HU-07",
+    "criterios": [
+      "A1",
+      "R1"
+    ],
+    "nombre": "Consultar con rol genérico",
+    "tipo": "Camino feliz",
+    "precondiciones": "Ruta y asignación activa preparadas en SQL de pruebas",
+    "datos": "Churchill QA, cuenta genérica",
+    "pasos": [
+      "Registra la cuenta",
+      "Abre Ver rutas",
+      "Abre Ver asignaciones",
+      "Revisa que no aparezcan los controles de gestión"
+    ],
+    "esperado": "Se ven la ruta y la asignación. Los controles de gestión están ocultos."
+  },
+  {
+    "id": "CP0702",
+    "historia": "HU-07",
+    "criterios": [
+      "R1"
+    ],
+    "nombre": "Permisos de servidor",
+    "tipo": "Negativa",
+    "precondiciones": "Sesión genérica",
+    "datos": "URL de choferes y de edición; POST Finalizar con token válido",
+    "pasos": [
+      "Abre las direcciones de gestión",
+      "Envía una solicitud de finalización autenticada",
+      "Verifica el estado HTTP"
+    ],
+    "esperado": "El servidor deniega los accesos. El POST devuelve 403."
+  },
+  {
+    "id": "CP0703",
+    "historia": "HU-07",
+    "criterios": [
+      "A2"
+    ],
+    "nombre": "Listado de asignaciones vacío",
+    "tipo": "Límite",
+    "precondiciones": "Sesión genérica y cero asignaciones",
+    "datos": "Base de prueba sin asignaciones",
+    "pasos": [
+      "Abre Ver asignaciones",
+      "Verifica el mensaje y el conteo de filas"
+    ],
+    "esperado": "Se muestra No hay asignaciones y cero filas."
+  }
+]

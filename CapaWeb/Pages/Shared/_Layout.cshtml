@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Control de Autobuses</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="encabezado">
+    <nav class="navegacion" aria-label="Principal">
+        <a class="marca" asp-page="/Index">Control de Autobuses</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="enlaces">
+                @if (User.IsInRole(Usuario.Administrador))
+                {
+                    <a id="nav-choferes" asp-page="/Catalogo" asp-route-tipo="choferes">Choferes</a>
+                    <a id="nav-autobuses" asp-page="/Catalogo" asp-route-tipo="autobuses">Autobuses</a>
+                }
+                <a id="nav-rutas" asp-page="/Catalogo" asp-route-tipo="rutas">@(User.IsInRole(Usuario.Administrador) ? "Rutas" : "Ver rutas")</a>
+                <a id="nav-asignaciones" asp-page="/Asignaciones">@(User.IsInRole(Usuario.Administrador) ? "Asignaciones" : "Ver asignaciones")</a>
+            </div>
+            <form method="post" asp-page="/Cuenta/Salir"><button class="secundario" id="salir">Cerrar sesión</button></form>
+        }
+    </nav>
+</header>
+<main class="contenido">@RenderBody()</main>
+</body>
+</html>
